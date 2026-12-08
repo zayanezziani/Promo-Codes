@@ -4,6 +4,7 @@ struct CheckoutScreen: View {
     @State private var model: CheckoutModel
     /// Which promo card the carousel is scrolled to.
     @State private var carouselID: String?
+    @FocusState private var playerFocused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let onBack: () -> Void
@@ -16,6 +17,24 @@ struct CheckoutScreen: View {
     }
 
     var body: some View {
+        ZStack(alignment: .bottom) {
+            screen
+                // The keyboard covers the footer instead of pushing it up, so Buy Now and the
+                // total aren't on screen at the same time as the field being typed into.
+                .ignoresSafeArea(.keyboard, edges: .bottom)
+
+            // This layer keeps the keyboard safe area, so the bar sits right on top of it.
+            if playerFocused {
+                FormAccessoryBar(onDone: { playerFocused = false })
+                    .padding(.horizontal, 8)
+                    .padding(.bottom, 6)
+                    .transition(.opacity)
+            }
+        }
+        .animation(Motion.easeOut, value: playerFocused)
+    }
+
+    private var screen: some View {
         GeometryReader { geo in
             ZStack(alignment: .top) {
                 VStack(spacing: 0) {
@@ -69,7 +88,12 @@ struct CheckoutScreen: View {
             SectionDescription(title: "PLAYER INFORMATION", done: model.playerDone)
 
             VStack(alignment: .leading, spacing: 12) {
-                PlayerIDField(text: $model.playerID, placeholder: "Player ID", maxLength: CheckoutModel.playerIDLength)
+                PlayerIDField(
+                    text: $model.playerID,
+                    placeholder: "Player ID",
+                    maxLength: CheckoutModel.playerIDLength,
+                    focus: $playerFocused
+                )
 
                 Button {
                     model.saveDetails.toggle()
