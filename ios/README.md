@@ -17,16 +17,9 @@ Every file inside `ios/ProductDetail/` is part of the target automatically. Add 
 
 ## Fonts (Barlow)
 
-The prototype uses **Barlow** (Google Fonts, SIL Open Font License). Font files aren't checked in. Until you add them, the app falls back to SF Pro at the same sizes and weights.
+The prototype is set in **Barlow** (Google Fonts, SIL Open Font License, see `ProductDetail/Fonts/OFL.txt`). Regular, Medium, SemiBold and Bold are bundled in `ProductDetail/Fonts/` and registered at launch (`Typography.registerBundledFonts()`), so no Info.plist changes are needed.
 
-To match the design, download Barlow from https://fonts.google.com/specimen/Barlow and copy these four files anywhere into `ios/ProductDetail/` (e.g. a `Fonts/` folder):
-
-- `Barlow-Regular.ttf`
-- `Barlow-Medium.ttf`
-- `Barlow-SemiBold.ttf`
-- `Barlow-Bold.ttf`
-
-They're registered at launch (`Typography.registerBundledFonts()`), so no Info.plist changes are needed.
+Text sizes follow a fixed scale: **12, 14, 16, 18, 20, 24, 32, 40**. `Typography.font` asserts in Debug builds if a size is off the scale.
 
 ## What's implemented
 

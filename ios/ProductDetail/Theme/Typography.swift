@@ -4,11 +4,12 @@ import CoreText
 
 /// The prototype is set in Barlow (Google Fonts, SIL Open Font License).
 ///
-/// Drop `Barlow-Regular.ttf`, `Barlow-Medium.ttf`, `Barlow-SemiBold.ttf` and
-/// `Barlow-Bold.ttf` anywhere inside the `ProductDetail/` folder and they are
-/// bundled and registered automatically at launch. Until then every style falls
-/// back to SF Pro at the same size and weight, so the app runs either way.
+/// `Fonts/Barlow-{Regular,Medium,SemiBold,Bold}.ttf` are bundled and registered
+/// at launch. If a file is missing, that weight falls back to SF Pro.
 enum Typography {
+    /// The type scale. Every text style in the app uses one of these sizes.
+    static let scale: Set<CGFloat> = [12, 14, 16, 18, 20, 24, 32, 40]
+
     static func registerBundledFonts() {
         var urls = Set<URL>()
         for ext in ["ttf", "otf"] {
@@ -46,6 +47,7 @@ enum Typography {
     }
 
     static func font(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
+        assert(scale.contains(size), "\(size)pt is off the type scale \(scale.sorted())")
         let name = postScriptName(weight)
         if UIFont(name: name, size: size) != nil {
             return .custom(name, fixedSize: size)

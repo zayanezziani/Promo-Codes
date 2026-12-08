@@ -20,6 +20,9 @@ struct AddPromoScreen: View {
     @State private var tab: Tab = .applicable
     @State private var input = ""
     @State private var error = false
+    /// Bumped on each rejected code to play the shake.
+    @State private var rejections = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var valid: Bool {
         input.trimmingCharacters(in: .whitespaces).count >= 3
@@ -46,7 +49,7 @@ struct AddPromoScreen: View {
                     HStack(spacing: 24) {
                         ForEach(Tab.allCases, id: \.self) { t in
                             Button {
-                                tab = t
+                                withAnimation(Motion.easeOut) { tab = t }
                             } label: {
                                 Text(t.title)
                                     .barlow(18, .semibold, lineHeight: 24)
@@ -88,19 +91,21 @@ struct AddPromoScreen: View {
     private var entryCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             PromoInputField(text: $input, error: error, onSubmit: handleUse)
+                .modifier(Shake(attempts: CGFloat(rejections)))
 
             if error {
                 Text("The promo code is invalid. Please try another.")
-                    .barlow(15, lineHeight: 20)
+                    .barlow(16, lineHeight: 24)
                     .foregroundStyle(Palette.error)
                     .padding(.top, -4)
-                    .transition(.opacity)
+                    .transition(.opacity.combined(with: .offset(y: -4)))
             }
 
             PrimaryButton(title: "Use", enabled: valid, dimmed: error, action: handleUse)
         }
         .padding(16)
         .background(RoundedRectangle(cornerRadius: 12).fill(Palette.surfaceAlt))
+        .sensoryFeedback(.error, trigger: rejections)
         .onChange(of: input) {
             if error {
                 withAnimation(Motion.easeOut) { error = false }
@@ -116,6 +121,11 @@ struct AddPromoScreen: View {
             error = false
         } else {
             withAnimation(Motion.easeOut) { error = true }
+            if !reduceMotion {
+                withAnimation(.linear(duration: 0.4)) { rejections += 1 }
+            } else {
+                rejections += 1
+            }
         }
     }
 }

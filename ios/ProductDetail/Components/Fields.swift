@@ -73,7 +73,7 @@ struct PromoInputField: View {
             VStack(alignment: .leading, spacing: 0) {
                 if showLabel {
                     Text("Promo Code")
-                        .barlow(13, .semibold, lineHeight: 16)
+                        .barlow(12, .semibold, lineHeight: 16)
                         .foregroundStyle(Palette.bluePrimary)
                         .transition(.opacity.combined(with: .move(edge: .bottom)))
                 }

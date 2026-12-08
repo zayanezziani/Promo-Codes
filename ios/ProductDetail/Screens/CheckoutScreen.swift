@@ -4,6 +4,7 @@ struct CheckoutScreen: View {
     @State private var model: CheckoutModel
     /// Which promo card the carousel is scrolled to.
     @State private var carouselID: String?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let onBack: () -> Void
     let onComplete: () -> Void
@@ -42,18 +43,23 @@ struct CheckoutScreen: View {
                         action: onComplete
                     )
                 }
+                // Same parallax + dim as the screen push, so both levels of the flow move alike.
+                .offset(x: model.showAddPromo && !reduceMotion ? -geo.size.width * Motion.parallax : 0)
+                .overlay(Color.black.opacity(model.showAddPromo ? Motion.coveredDim : 0).ignoresSafeArea())
 
                 PromoToast(visible: model.toastVisible, message: model.toastMessage)
 
                 // Promo Codes sub-screen slides in from the right.
                 AddPromoScreen(model: model)
                     .frame(width: geo.size.width, height: geo.size.height)
-                    .offset(x: model.showAddPromo ? 0 : geo.size.width)
+                    .offset(x: model.showAddPromo || reduceMotion ? 0 : geo.size.width)
+                    .opacity(reduceMotion && !model.showAddPromo ? 0 : 1)
                     .allowsHitTesting(model.showAddPromo)
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }
         .onDisappear { model.cancelPendingWork() }
+        .sensoryFeedback(.success, trigger: model.promoAppliedID) { _, new in new != nil }
     }
 
     // MARK: - Player information
@@ -71,7 +77,7 @@ struct CheckoutScreen: View {
                     HStack(spacing: 8) {
                         CheckboxBox(checked: model.saveDetails)
                         Text("Save details for next time")
-                            .barlow(15)
+                            .barlow(16, lineHeight: 24)
                             .foregroundStyle(Palette.text600)
                     }
                     .contentShape(Rectangle())
@@ -109,15 +115,18 @@ struct CheckoutScreen: View {
 
             VStack(spacing: 0) {
                 ForEach(Array(methods.enumerated()), id: \.element.id) { index, method in
-                    PaymentRow(
-                        method: method,
-                        selected: model.selectedPayment == method.id,
-                        isFirst: index == 0,
-                        isLast: index == methods.count - 1
-                    )
-                    .onTapGesture {
+                    Button {
                         withAnimation(Motion.tap) { model.selectedPayment = method.id }
+                    } label: {
+                        PaymentRow(
+                            method: method,
+                            selected: model.selectedPayment == method.id,
+                            isFirst: index == 0,
+                            isLast: index == methods.count - 1
+                        )
                     }
+                    // Rows sit in a joined, clipped group: dim on press instead of scaling.
+                    .buttonStyle(PressableStyle(scale: 1))
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: 11))
@@ -167,7 +176,7 @@ struct CheckoutScreen: View {
                             onRemove: { model.removePromo(code.id) }
                         )
                         .frame(width: 280)
-                        .transition(.opacity)
+                        .transition(.scale(scale: 0.95).combined(with: .opacity))
                     }
                 }
                 .scrollTargetLayout()
@@ -226,7 +235,7 @@ struct CheckoutScreen: View {
                 )
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressableStyle(scale: 0.98))
         }
     }
 
@@ -342,7 +351,7 @@ private struct ChoiceRow<Content: View>: View {
             .overlay { border }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableStyle(scale: 1))
     }
 
     private var fillShape: Corners {

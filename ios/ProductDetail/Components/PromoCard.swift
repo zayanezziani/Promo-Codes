@@ -15,10 +15,10 @@ struct PromoCard: View {
             if loading {
                 Spinner()
                     .frame(maxWidth: .infinity, minHeight: 125)
-                    .transition(.opacity)
+                    .transition(.blurReplace)
             } else {
                 details
-                    .transition(.opacity)
+                    .transition(.blurReplace)
             }
         }
         .padding(.vertical, 12)
@@ -28,7 +28,7 @@ struct PromoCard: View {
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.borderSoft, lineWidth: 1))
         .opacity(disabled ? 0.6 : 1)
         .animation(Motion.highlight, value: highlight)
-        .animation(.easeInOut(duration: 0.15), value: loading)
+        .animation(Motion.swap, value: loading)
     }
 
     @ViewBuilder
@@ -103,6 +103,7 @@ struct PromoCard: View {
 struct PromoToast: View {
     let visible: Bool
     let message: String
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: 12) {
@@ -128,9 +129,9 @@ struct PromoToast: View {
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.border, lineWidth: 1))
         .padding(.horizontal, 16)
         .padding(.top, 3)
-        .offset(y: visible ? 0 : -100)
+        .offset(y: visible || reduceMotion ? 0 : -100)
         .opacity(visible ? 1 : 0)
-        .animation(Motion.toast, value: visible)
+        .animation(visible ? Motion.toastIn : Motion.toastOut, value: visible)
         .allowsHitTesting(false)
         .accessibilityHidden(!visible)
     }

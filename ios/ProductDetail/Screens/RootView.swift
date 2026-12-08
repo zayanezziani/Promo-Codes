@@ -11,19 +11,24 @@ struct RootView: View {
     @State private var chosenBundle = Catalog.bundles[0]
     /// Bumped on every "Proceed to Checkout" so each visit starts a fresh checkout.
     @State private var checkoutKey = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         GeometryReader { geo in
             let width = geo.size.width
+            let pushed = screen == .checkout
             ZStack {
                 ProductDetailScreen(onProceed: proceed)
-                    .offset(x: screen == .detail ? 0 : -width)
-                    .allowsHitTesting(screen == .detail)
+                    // Covered screen drifts a third of the way and dims, like a UINavigationController push.
+                    .offset(x: pushed && !reduceMotion ? -width * Motion.parallax : 0)
+                    .overlay(Color.black.opacity(pushed ? Motion.coveredDim : 0).ignoresSafeArea())
+                    .allowsHitTesting(!pushed)
 
                 CheckoutScreen(bundle: chosenBundle, onBack: backToDetail, onComplete: backToDetail)
                     .id(checkoutKey)
-                    .offset(x: screen == .checkout ? 0 : width)
-                    .allowsHitTesting(screen == .checkout)
+                    .offset(x: pushed || reduceMotion ? 0 : width)
+                    .opacity(reduceMotion && !pushed ? 0 : 1)
+                    .allowsHitTesting(pushed)
             }
         }
         .background(Palette.white.ignoresSafeArea())
@@ -32,12 +37,12 @@ struct RootView: View {
     private func proceed(_ bundle: PointsBundle) {
         chosenBundle = bundle
         checkoutKey += 1
-        withAnimation(Motion.slide) { screen = .checkout }
+        withAnimation(reduceMotion ? Motion.easeOut : Motion.slide) { screen = .checkout }
     }
 
     private func backToDetail() {
         hideKeyboard()
-        withAnimation(Motion.slide) { screen = .detail }
+        withAnimation(reduceMotion ? Motion.easeOut : Motion.slide) { screen = .detail }
     }
 }
 

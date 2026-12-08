@@ -19,10 +19,12 @@ struct ProductDetailScreen: View {
             ScrollView {
                 VStack(spacing: 12) {
                     ForEach(Catalog.bundles) { bundle in
-                        BundleTile(bundle: bundle, selected: selectedID == bundle.id)
-                            .onTapGesture {
-                                withAnimation(Motion.tap) { selectedID = bundle.id }
-                            }
+                        Button {
+                            withAnimation(Motion.tap) { selectedID = bundle.id }
+                        } label: {
+                            BundleTile(bundle: bundle, selected: selectedID == bundle.id)
+                        }
+                        .buttonStyle(PressableStyle(scale: 0.98))
                     }
 
                     Button {} label: {
@@ -42,6 +44,7 @@ struct ProductDetailScreen: View {
             }
             .scrollIndicators(.hidden)
             .background(Palette.bg)
+            .sensoryFeedback(.selection, trigger: selectedID)
 
             StickyFooter(
                 total: selected?.price ?? 0,
@@ -109,6 +112,7 @@ private struct Pill<Label: View>: View {
 private struct ChipRow: View {
     @Binding var active: String
     let chips: [Chip]
+    @Namespace private var pill
 
     var body: some View {
         ScrollView(.horizontal) {
@@ -116,17 +120,24 @@ private struct ChipRow: View {
                 ForEach(chips) { chip in
                     let isActive = chip.id == active
                     Button {
-                        withAnimation(Motion.easeOut) { active = chip.id }
+                        withAnimation(Motion.select) { active = chip.id }
                     } label: {
                         Text(chip.label)
                             .barlow(16, .medium, lineHeight: 24)
                             .foregroundStyle(isActive ? Palette.blueDark : Palette.text600)
                             .padding(.horizontal, isActive ? 20 : 8)
                             .padding(.vertical, isActive ? 4 : 2)
-                            .background(Capsule().fill(isActive ? Palette.blueLight : .clear))
+                            .background {
+                                // One pill that slides between chips instead of popping in place.
+                                if isActive {
+                                    Capsule()
+                                        .fill(Palette.blueLight)
+                                        .matchedGeometryEffect(id: "pill", in: pill)
+                                }
+                            }
                             .fixedSize()
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressableStyle())
                 }
             }
             .padding(.horizontal, 16)

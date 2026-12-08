@@ -11,7 +11,7 @@ struct SectionCheck: View {
                 .opacity(done ? 1 : 0)
                 .scaleEffect(done ? 1 : 0.8)
         }
-        .animation(Motion.easeOut, value: done)
+        .animation(done ? Motion.check : Motion.easeOut, value: done)
     }
 }
 
@@ -105,11 +105,11 @@ struct RadioDot: View {
                 Circle()
                     .fill(Palette.bluePrimary)
                     .frame(width: 8, height: 8)
-                    .transition(.scale.combined(with: .opacity))
+                    .transition(.scale(scale: 0.4).combined(with: .opacity))
             }
         }
         .frame(width: 16, height: 16)
-        .animation(Motion.tap, value: selected)
+        .animation(Motion.easeOut, value: selected)
     }
 }
 
