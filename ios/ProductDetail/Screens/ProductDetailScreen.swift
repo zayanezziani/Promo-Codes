@@ -178,7 +178,7 @@ private struct BundleTile: View {
                     .foregroundStyle(Palette.bluePrice)
 
                 if let discount = bundle.discount {
-                    HStack(spacing: 4) {
+                    HStack(spacing: 8) {
                         HStack(spacing: 2) {
                             Icons.tagSolid(size: 10, color: .white)
                             Text(discount)
@@ -200,7 +200,7 @@ private struct BundleTile: View {
             }
         }
         .padding(.leading, 8)
-        .padding(.trailing, 12)
+        .padding(.trailing, 16)
         .padding(.vertical, 8)
         .frame(height: 72)
         .background(RoundedRectangle(cornerRadius: 12).fill(selected ? Palette.blueLight : Palette.white))
