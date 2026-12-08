@@ -25,9 +25,11 @@ struct PlayerIDField: View {
     let placeholder: String
     /// Maximum number of digits; extra input is dropped.
     var maxLength = Int.max
-    @FocusState private var focused: Bool
+    /// Owned by the screen, so its keyboard bar can move focus and dismiss it.
+    var focus: FocusState<Bool>.Binding
 
     var body: some View {
+        let focused = focus.wrappedValue
         let filled = !text.isEmpty
         let border = focused ? Palette.bluePrimary : filled ? Palette.borderFilled : Palette.borderInput
 
@@ -36,7 +38,7 @@ struct PlayerIDField: View {
                 .font(Typography.font(16))
                 .foregroundStyle(filled ? Palette.text900 : Palette.text500)
                 .keyboardType(.numberPad)
-                .focused($focused)
+                .focused(focus)
                 .frame(maxHeight: .infinity)
             Icons.helpCircle(size: 20)
         }
@@ -44,26 +46,61 @@ struct PlayerIDField: View {
         .frame(height: 56)
         .background(FieldChrome(borderColor: border, ring: focused ? Palette.bluePrimary.opacity(0.12) : nil))
         .contentShape(Rectangle())
-        .onTapGesture { focused = true }
+        .onTapGesture { focus.wrappedValue = true }
         .onChange(of: text) { _, newValue in
             // Digits only (the number pad can't type letters, but paste can), capped at maxLength.
             // Any script's digits (e.g. Arabic-Indic ٣) are normalised to 0-9.
             let digits = String(newValue.compactMap { c in c.wholeNumberValue.flatMap { (0...9).contains($0) ? String($0) : nil } }.joined().prefix(maxLength))
             if digits != newValue { text = digits }
         }
-        .toolbar {
-            // The number pad has no return key; this is the native iOS "Done" bar.
-            ToolbarItemGroup(placement: .keyboard) {
-                if focused {
-                    Spacer()
-                    Button("Done") { focused = false }
-                        .fontWeight(.semibold)
-                        .tint(Palette.bluePrimary)
-                }
-            }
-        }
         .animation(Motion.easeOut, value: focused)
         .animation(Motion.easeOut, value: filled)
+    }
+}
+
+/// The form bar iOS shows above the keyboard in Safari: ⌃ / ⌄ move to the
+/// previous / next field, ✓ finishes. A nil action shows that arrow disabled.
+struct FormAccessoryBar: View {
+    var onPrevious: (() -> Void)?
+    var onNext: (() -> Void)?
+    let onDone: () -> Void
+
+    var body: some View {
+        HStack(spacing: 0) {
+            barButton("chevron.up", label: "Previous field", action: onPrevious)
+            barButton("chevron.down", label: "Next field", action: onNext)
+            Spacer(minLength: 0)
+            barButton("checkmark", label: "Done", action: onDone)
+        }
+        .padding(.horizontal, 4)
+        .frame(height: 48)
+        .modifier(BarBackground())
+    }
+
+    private func barButton(_ symbol: String, label: String, action: (() -> Void)?) -> some View {
+        Button {
+            action?()
+        } label: {
+            Image(systemName: symbol)
+                .font(.system(size: 20, weight: .medium))
+                .foregroundStyle(Palette.text900.opacity(action == nil ? 0.3 : 1))
+                .frame(width: 48, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableStyle(scale: 0.9))
+        .disabled(action == nil)
+        .accessibilityLabel(label)
+    }
+}
+
+/// Liquid Glass capsule on iOS 26+, frosted material before that.
+private struct BarBackground: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.glassEffect(.regular, in: .capsule)
+        } else {
+            content.background(Capsule().fill(.regularMaterial))
+        }
     }
 }
 
