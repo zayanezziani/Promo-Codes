@@ -31,7 +31,10 @@ final class CheckoutModel {
 
     // MARK: derived
 
-    var playerDone: Bool { !playerID.trimmingCharacters(in: .whitespaces).isEmpty }
+    /// Player IDs are exactly this many digits.
+    static let playerIDLength = 9
+
+    var playerDone: Bool { playerID.count == Self.playerIDLength }
     var paymentDone: Bool { selectedPayment != nil }
     var discountDone: Bool { useDiscount }
     var contactDone: Bool { contactChoice != nil }

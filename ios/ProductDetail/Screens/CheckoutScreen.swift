@@ -24,8 +24,8 @@ struct CheckoutScreen: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 0) {
                             playerSection.padding(.top, 24)
-                            paymentSection.padding(.top, 40)
                             promoSection.padding(.top, 40)
+                            paymentSection.padding(.top, 40)
                             discountSection.padding(.top, 40)
                             contactSection.padding(.top, 40)
                         }
@@ -69,7 +69,7 @@ struct CheckoutScreen: View {
             SectionDescription(title: "PLAYER INFORMATION", done: model.playerDone)
 
             VStack(alignment: .leading, spacing: 12) {
-                PlayerIDField(text: $model.playerID, placeholder: "Player ID")
+                PlayerIDField(text: $model.playerID, placeholder: "Player ID", maxLength: CheckoutModel.playerIDLength)
 
                 Button {
                     model.saveDetails.toggle()
