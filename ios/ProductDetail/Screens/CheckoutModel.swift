@@ -23,6 +23,7 @@ final class CheckoutModel {
     var showAddPromo = false
 
     @ObservationIgnored private var tasks: [Task<Void, Never>] = []
+    @ObservationIgnored private var toastHide: Task<Void, Never>?
 
     init(bundle: PointsBundle) {
         self.bundle = bundle
@@ -30,7 +31,10 @@ final class CheckoutModel {
 
     // MARK: derived
 
-    var playerDone: Bool { !playerID.trimmingCharacters(in: .whitespaces).isEmpty }
+    /// Player IDs are exactly this many digits.
+    static let playerIDLength = 9
+
+    var playerDone: Bool { playerID.count == Self.playerIDLength }
     var paymentDone: Bool { selectedPayment != nil }
     var discountDone: Bool { useDiscount }
     var contactDone: Bool { contactChoice != nil }
@@ -105,6 +109,7 @@ final class CheckoutModel {
     func cancelPendingWork() {
         tasks.forEach { $0.cancel() }
         tasks.removeAll()
+        toastHide?.cancel()
     }
 
     // MARK: private
@@ -120,7 +125,13 @@ final class CheckoutModel {
     private func showToast(_ message: String) {
         toastMessage = message
         toastVisible = true
-        after(2000) { [weak self] in self?.toastVisible = false }
+        // A newer toast restarts the clock instead of being hidden by the old timer.
+        toastHide?.cancel()
+        toastHide = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled else { return }
+            self?.toastVisible = false
+        }
     }
 
     private func after(_ milliseconds: Int, _ work: @escaping @MainActor () -> Void) {

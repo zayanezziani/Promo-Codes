@@ -23,6 +23,8 @@ struct FieldChrome: View {
 struct PlayerIDField: View {
     @Binding var text: String
     let placeholder: String
+    /// Maximum number of digits; extra input is dropped.
+    var maxLength = Int.max
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -43,6 +45,23 @@ struct PlayerIDField: View {
         .background(FieldChrome(borderColor: border, ring: focused ? Palette.bluePrimary.opacity(0.12) : nil))
         .contentShape(Rectangle())
         .onTapGesture { focused = true }
+        .onChange(of: text) { _, newValue in
+            // Digits only (the number pad can't type letters, but paste can), capped at maxLength.
+            // Any script's digits (e.g. Arabic-Indic ٣) are normalised to 0-9.
+            let digits = String(newValue.compactMap { c in c.wholeNumberValue.flatMap { (0...9).contains($0) ? String($0) : nil } }.joined().prefix(maxLength))
+            if digits != newValue { text = digits }
+        }
+        .toolbar {
+            // The number pad has no return key; this is the native iOS "Done" bar.
+            ToolbarItemGroup(placement: .keyboard) {
+                if focused {
+                    Spacer()
+                    Button("Done") { focused = false }
+                        .fontWeight(.semibold)
+                        .tint(Palette.bluePrimary)
+                }
+            }
+        }
         .animation(Motion.easeOut, value: focused)
         .animation(Motion.easeOut, value: filled)
     }
@@ -73,7 +92,7 @@ struct PromoInputField: View {
             VStack(alignment: .leading, spacing: 0) {
                 if showLabel {
                     Text("Promo Code")
-                        .barlow(13, .semibold, lineHeight: 16)
+                        .barlow(12, .semibold, lineHeight: 16)
                         .foregroundStyle(Palette.bluePrimary)
                         .transition(.opacity.combined(with: .move(edge: .bottom)))
                 }

@@ -46,7 +46,7 @@ struct ProductHeader: View {
             ZStack(alignment: .topLeading) {
                 Icons.cart(size: 22, color: Palette.text600)
                 Text("2")
-                    .barlow(13, .semibold)
+                    .barlow(12, .semibold)
                     .foregroundStyle(Palette.error)
                     .padding(.horizontal, 6)
                     .frame(minWidth: 19, minHeight: 19, maxHeight: 19)
