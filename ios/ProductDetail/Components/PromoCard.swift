@@ -13,12 +13,11 @@ struct PromoCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if loading {
-                Spinner()
-                    .frame(maxWidth: .infinity, minHeight: 125)
-                    .transition(.blurReplace)
+                PromoCardSkeleton()
+                    .transition(.opacity)
             } else {
                 details
-                    .transition(.blurReplace)
+                    .transition(.opacity)
             }
         }
         .padding(.vertical, 12)
@@ -96,6 +95,73 @@ struct PromoCard: View {
             }
         }
         .frame(height: 36)
+    }
+}
+
+/// Grey placeholder with the same layout and height as the card's details,
+/// shown while a code is being applied or removed.
+private struct PromoCardSkeleton: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 4) {
+                bar(width: 96, height: 12).frame(height: 20)          // code
+                VStack(alignment: .leading, spacing: 0) {             // title, 2 lines
+                    bar(width: 200, height: 14).frame(height: 24)
+                    bar(width: 140, height: 14).frame(height: 24)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.bottom, 8)
+            .overlay(alignment: .bottom) {
+                Rectangle().fill(Palette.borderHair).frame(height: 1)
+            }
+
+            HStack(spacing: 8) {
+                bar(width: 120, height: 12)                           // expiry
+                Spacer(minLength: 0)
+                RoundedRectangle(cornerRadius: 8)                     // button
+                    .fill(Palette.skeleton)
+                    .frame(width: 72, height: 36)
+            }
+            .frame(height: 36)
+        }
+        .modifier(Shimmer())
+        .accessibilityElement()
+        .accessibilityLabel("Loading")
+    }
+
+    private func bar(width: CGFloat, height: CGFloat) -> some View {
+        Capsule().fill(Palette.skeleton).frame(width: width, height: height)
+    }
+}
+
+/// A soft highlight sweeping left to right across the content's shapes.
+/// Constant motion, so linear; off under Reduce Motion.
+private struct Shimmer: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var phase: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .overlay {
+                if !reduceMotion {
+                    GeometryReader { geo in
+                        let band = geo.size.width * 0.6
+                        LinearGradient(
+                            colors: [.white.opacity(0), .white.opacity(0.7), .white.opacity(0)],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
+                        .frame(width: band)
+                        .offset(x: -band + phase * (geo.size.width + band))
+                    }
+                    .mask(content)
+                    .allowsHitTesting(false)
+                }
+            }
+            .onAppear {
+                withAnimation(.linear(duration: 1.2).repeatForever(autoreverses: false)) { phase = 1 }
+            }
     }
 }
 

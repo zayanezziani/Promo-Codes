@@ -200,7 +200,7 @@ struct CheckoutScreen: View {
                             onRemove: { model.removePromo(code.id) }
                         )
                         .frame(width: 280)
-                        .transition(.scale(scale: 0.95).combined(with: .opacity))
+                        .transition(.opacity)
                     }
                 }
                 .scrollTargetLayout()
