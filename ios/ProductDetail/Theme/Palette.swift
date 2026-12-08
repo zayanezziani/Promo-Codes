@@ -22,6 +22,8 @@ enum Palette {
     static let borderSoft = Color(hex: 0xE6E7EB)
     static let borderHair = Color(hex: 0xE8E9EB)
     static let borderFaint = Color(hex: 0xF2F4F7)
+    /// Loading placeholder bars.
+    static let skeleton = Color(hex: 0xEAECF0)
     static let borderInput = Color(hex: 0xD0D5DD)
     static let borderFilled = Color(hex: 0x98A2B3)
     static let text = Color(hex: 0x222222)

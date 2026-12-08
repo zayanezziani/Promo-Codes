@@ -125,25 +125,3 @@ struct LogoTile<Content: View>: View {
             .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.borderFaint, lineWidth: 1))
     }
 }
-
-/// 40pt ring spinner with a blue quarter arc (`border-top-color`).
-struct Spinner: View {
-    var size: CGFloat = 40
-
-    var body: some View {
-        TimelineView(.animation) { timeline in
-            let t = timeline.date.timeIntervalSinceReferenceDate
-            let degrees = (t.truncatingRemainder(dividingBy: 0.9) / 0.9) * 360
-            ZStack {
-                Circle().strokeBorder(Color(hex: 0xE5E7EB), lineWidth: 4)
-                Circle()
-                    .inset(by: 2)
-                    .trim(from: 0, to: 0.25)
-                    .stroke(Palette.bluePrimary, lineWidth: 4)
-                    .rotationEffect(.degrees(-135 + degrees))
-            }
-            .frame(width: size, height: size)
-        }
-        .accessibilityLabel("Loading")
-    }
-}
