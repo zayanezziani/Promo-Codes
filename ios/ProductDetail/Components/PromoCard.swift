@@ -172,6 +172,20 @@ struct PromoToast: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        // The card is inserted and removed as a whole, flattened into one layer,
+        // so the label always arrives and leaves with its card.
+        ZStack {
+            if visible {
+                card
+                    .compositingGroup()
+                    .transition(reduceMotion ? .opacity : .offset(y: -100).combined(with: .opacity))
+            }
+        }
+        .animation(visible ? Motion.toastIn : Motion.toastOut, value: visible)
+        .allowsHitTesting(false)
+    }
+
+    private var card: some View {
         HStack(spacing: 12) {
             Icons.check(size: 18, color: Palette.bluePrimary, lineWidth: 2.6)
                 .frame(width: 32, height: 32)
@@ -195,10 +209,5 @@ struct PromoToast: View {
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.border, lineWidth: 1))
         .padding(.horizontal, 16)
         .padding(.top, 3)
-        .offset(y: visible || reduceMotion ? 0 : -100)
-        .opacity(visible ? 1 : 0)
-        .animation(visible ? Motion.toastIn : Motion.toastOut, value: visible)
-        .allowsHitTesting(false)
-        .accessibilityHidden(!visible)
     }
 }
